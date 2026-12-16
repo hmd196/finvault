@@ -5,6 +5,14 @@
  * daily recurring cron job, and static frontend serving.
  */
 require('dotenv').config();
+
+for (const variable of ['MONGODB_URI', 'JWT_SECRET']) {
+  if (!process.env[variable]?.trim()) {
+    console.error(`[Fatal] Required environment variable ${variable} is missing. Set it in .env or the deployment environment.`);
+    process.exit(1);
+  }
+}
+
 const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
@@ -57,17 +65,17 @@ app.get('/api/health', async (_req, res) => {
 
 app.use('/api', apiRouter);
 
-// Serve static frontend files
-const publicDir = path.join(__dirname, '..', 'public');
-app.use(express.static(publicDir));
-
 // Unknown API routes return JSON 404
 app.use('/api', (_req, res) => {
   res.status(404).json({ success: false, error: 'API endpoint not found.' });
 });
 
-// SPA fallback
-app.get('*', (_req, res) => {
+// Serve static frontend files
+const publicDir = path.join(__dirname, '..', 'public');
+app.use(express.static(publicDir));
+
+// SPA fallback for every non-API path
+app.use((_req, res) => {
   res.sendFile(path.join(publicDir, 'index.html'));
 });
 
