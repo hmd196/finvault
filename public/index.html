@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinVault — Personal Expense Tracker (Advanced MongoDB)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Reusable Confirm / Action Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card" id="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- AUTH VIEW -->
+  <section id="auth-view" class="auth-wrapper">
+    <div class="auth-container">
+      <div class="auth-brand">
+        <div class="brand-logo">💎</div>
+        <div>
+          <h1>FinVault</h1>
+          <p class="muted">Personal Expense Tracker &bull; Advanced Databases (MongoDB)</p>
+        </div>
+      </div>
+
+      <div class="card auth-card">
+        <div class="auth-tabs">
+          <button id="tab-login" class="tab-btn active">Sign In</button>
+          <button id="tab-register" class="tab-btn">Create Account</button>
+        </div>
+
+        <form id="login-form" class="form-stack">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input id="login-email" type="email" required placeholder="demo@expensetracker.com" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="login-submit-btn">Sign In</button>
+        </form>
+
+        <form id="register-form" class="form-stack hidden">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input id="reg-name" type="text" required minlength="2" placeholder="Your full name" />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input id="reg-email" type="email" required placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password (min 6 chars)</label>
+            <input id="reg-password" type="password" required minlength="6" placeholder="Create password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="register-submit-btn">Create Account</button>
+        </form>
+
+        <!-- Required Demo Credentials Box -->
+        <div class="demo-box">
+          <div class="demo-box-header">
+            <span>🔑 Demo Credentials (Auto-Seeded)</span>
+          </div>
+          <div class="demo-cred-row">
+            <div>
+              <strong>Standard User</strong>
+              <code>demo@expensetracker.com</code> / <code>Demo@123</code>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline" id="fill-demo-user">Fill &amp; Login</button>
+          </div>
+          <div class="demo-cred-row">
+            <div>
+              <strong>Administrator</strong>
+              <code>admin@expensetracker.com</code> / <code>Admin@123</code>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline" id="fill-demo-admin">Fill &amp; Login</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="auth-footer muted">
+        BSCS-7 Section A &bull; Advanced Databases Project &bull; Hammad Zaidi (01-134232-177) &amp; Taha Shakil (01-134232-185)
+      </p>
+    </div>
+  </section>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-mini">
+          <span class="brand-logo-sm">💎</span>
+          <div>
+            <strong>FinVault</strong>
+            <small class="muted">MongoDB Powered</small>
+          </div>
+        </div>
+        <button id="sidebar-close" class="icon-btn mobile-only" aria-label="Close navigation">✕</button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-section-label">Personal Finance</div>
+        <button class="nav-item active" data-page="dashboard">📊 Dashboard</button>
+        <button class="nav-item" data-page="transactions">💸 Transactions</button>
+        <button class="nav-item" data-page="budgets">🎯 Budgets</button>
+        <button class="nav-item" data-page="accounts">🏦 Accounts &amp; Transfers</button>
+        <button class="nav-item" data-page="recurring">🔁 Recurring</button>
+        <button class="nav-item" data-page="goals">🏆 Savings Goals</button>
+        <button class="nav-item" data-page="reports">📈 Reports &amp; Analytics</button>
+
+        <div id="admin-nav-group" class="hidden">
+          <div class="nav-section-label">Administration</div>
+          <button class="nav-item" data-page="admin">🛡️ Admin Console</button>
+          <button class="nav-item" data-page="insights">🔬 DB Insights (MongoDB)</button>
+        </div>
+
+        <div class="nav-section-label">Documentation</div>
+        <button class="nav-item" data-page="about">📘 About / How It Works</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar" id="user-avatar">U</div>
+          <div class="user-meta">
+            <strong id="sidebar-user-name">User</strong>
+            <span id="sidebar-user-role" class="badge">user</span>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn btn-sm btn-outline btn-full">Log Out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle" class="icon-btn mobile-only" aria-label="Open navigation">☰</button>
+          <h2 id="page-title">Dashboard</h2>
+        </div>
+        <div class="topbar-right">
+          <button id="theme-toggle" class="btn btn-sm btn-outline" title="Toggle Dark / Light Theme">☀️ Light</button>
+          <button id="quick-add-tx-btn" class="btn btn-sm btn-primary">+ New Transaction</button>
+        </div>
+      </header>
+
+      <main id="page-content" class="page-content">
+        <div class="loading-box">Loading workspace...</div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
